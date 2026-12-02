@@ -1,4 +1,6 @@
 const { add, subtract, multiply, divide, modulo, power, squareRoot } = require('../calculator');
+const { spawnSync } = require('node:child_process');
+const path = require('node:path');
 
 describe('addition', () => {
   test('2 + 3 = 5', () => expect(add(2, 3)).toBe(5));
@@ -70,5 +72,23 @@ describe('square root', () => {
     expect(() => squareRoot(-4)).toThrow(
       'Não é possível calcular a raiz quadrada de um número negativo.'
     );
+  });
+});
+
+describe('calculator CLI input validation', () => {
+  const calculatorPath = path.join(__dirname, '../calculator.js');
+
+  test('rejects inherited object methods as operations', () => {
+    const result = spawnSync(process.execPath, [calculatorPath, 'toString', '1', '1']);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr.toString()).toContain('Uso:');
+  });
+
+  test('rejects blank operands', () => {
+    const result = spawnSync(process.execPath, [calculatorPath, 'add', '', '1']);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr.toString()).toContain('Uso:');
   });
 });

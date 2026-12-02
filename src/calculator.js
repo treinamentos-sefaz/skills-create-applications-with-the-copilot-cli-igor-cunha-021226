@@ -76,11 +76,23 @@ const operations = {
 function main(args) {
   const [op, rawA, rawB] = args;
   const fn = operations[op];
-  const a = Number(rawA);
-  const b = Number(rawB);
   const arity = op === 'sqrt' ? 2 : 3;
 
-  if (!fn || args.length !== arity || Number.isNaN(a) || (arity === 3 && Number.isNaN(b))) {
+  if (
+    !Object.prototype.hasOwnProperty.call(operations, op) ||
+    args.length !== arity ||
+    rawA.trim() === '' ||
+    (arity === 3 && rawB.trim() === '')
+  ) {
+    console.error('Uso: node src/calculator.js <add|subtract|multiply|divide|modulo|power> <a> <b>');
+    console.error('     node src/calculator.js sqrt <n>');
+    process.exit(1);
+  }
+
+  const a = Number(rawA);
+  const b = Number(rawB);
+
+  if (Number.isNaN(a) || (arity === 3 && Number.isNaN(b))) {
     console.error('Uso: node src/calculator.js <add|subtract|multiply|divide|modulo|power> <a> <b>');
     console.error('     node src/calculator.js sqrt <n>');
     process.exit(1);
